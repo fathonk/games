@@ -37,8 +37,8 @@ class Paddle():
     def get_rect(self) -> pygame.Rect:
         return pygame.Rect(self.pos_x-self.width/2, self.pos_y-self.height/2, self.width , self.height)
 
-    def get_pos(self) -> float:
-        return self.pos_y
+    def get_pos(self) -> tuple[float, float]:
+        return (self.pos_x, self.pos_y)
     
     def get_height(self) -> float:
         return self.height

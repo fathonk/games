@@ -28,7 +28,7 @@ class Player:
     def get_rect(self) -> pygame.Rect:
         return self.paddle.get_rect()
 
-    def get_paddle_pos(self) -> float:
+    def get_paddle_pos(self) -> tuple[float, float]:
         return self.paddle.get_pos()
 
     def get_paddle_height(self) -> float:
