@@ -31,6 +31,9 @@ class Player:
     def get_paddle_pos(self) -> float:
         return self.paddle.get_pos()
 
+    def get_paddle_height(self) -> float:
+        return self.paddle.get_height()
+
     def draw(self, screen: pygame.Surface) -> None:
         # TODO: draw score
         self.paddle.draw(screen)

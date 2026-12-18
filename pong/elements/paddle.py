@@ -40,5 +40,8 @@ class Paddle():
     def get_pos(self) -> float:
         return self.pos_y
     
+    def get_height(self) -> float:
+        return self.height
+    
     def draw(self, screen: pygame.Surface) -> None:
         pygame.draw.rect(screen, self.color, self.get_rect())

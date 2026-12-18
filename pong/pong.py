@@ -40,65 +40,76 @@ class Pong:
         self.player1 = Player("Player_1", paddle_1)
         self.player2 = Player("Player_2", paddle_2)
 
+    def stop(self) -> None:
+        self.active = False
 
     def get_events(self):  
         self.events = pygame.event.get()
        
     def handle_events(self):
+
+        keys = pygame.key.get_pressed()
+
+        if keys[pygame.K_w]:
+            self.player1.move_up()
+        elif keys[pygame.K_s]:
+            self.player1.move_down()
+        else:
+            self.player1.stop()
+
+        if keys[pygame.K_UP]:
+            self.player2.move_up()
+        elif keys[pygame.K_DOWN]:
+            self.player2.move_down()
+        else:
+            self.player2.stop()
+
+
         for event in self.events:
             if event.type == pygame.QUIT:
-                self.active = False
-                break
+                self.stop()
             elif event.type == pygame.KEYDOWN:
                 # escape to end game
                 if event.key == pygame.K_ESCAPE:
-                    self.active = False
-                    break
-                # actual steering - set movement direction - position update is executed separately
-                if event.key == pygame.K_UP:
-                    self.player2.move_up()
-                if event.key == pygame.K_DOWN:
-                    self.player2.move_down()
-                if event.key == pygame.K_w:
-                    self.player1.move_up()
-                if event.key == pygame.K_s:
-                    self.player1.move_down()
-
-            elif event.type == pygame.KEYUP:
-                if event.key in [pygame.K_UP, pygame.K_DOWN]:
-                    self.player2.stop()
-                if event.key in [pygame.K_w, pygame.K_s]:
-                    self.player1.stop()
-            
-    def update_positions(self) -> None:
+                    self.stop()
+ 
+    def update(self) -> None:
         self.ball.update_pos(self.BOARD_HEIGHT)
         self.player1.paddle.update_pos(self.BOARD_HEIGHT)
         self.player2.paddle.update_pos(self.BOARD_HEIGHT)
 
     def check_collision(self):
         rect_ball      = self.ball.get_rect()
-        rect_player_1 = self.player1.paddle.get_rect()
-        rect_player_2 = self.player2.paddle.get_rect()
+        rect_player_1 = self.player1.get_rect()
+        rect_player_2 = self.player2.get_rect()
 
-        if rect_player_1.colliderect(rect_ball) or rect_player_2.colliderect(rect_ball):
-            # print(f"touching player: changing angle")
-            self.ball.bounce_from_paddle()
-            
+        if self.player1.get_rect().colliderect(rect_ball):
+            # self.ball.bounce_from_paddle()
+            self.ball.bounce_from_paddle_alt(
+                self.player1.get_paddle_pos(),
+                self.player1.get_paddle_height(),
+            )
+        elif self.player2.get_rect().colliderect(rect_ball):
+            # self.ball.bounce_from_paddle()
+            self.ball.bounce_from_paddle_alt(
+                self.player2.get_paddle_pos(),
+                self.player2.get_paddle_height(),
+            )
+    
     def set_score(self):
         if self.ball.get_miss(self.BOARD_WIDTH) == MissType.MISS_LEFT:
-            # print("player 1 has missed the ball")
-            self.player2.score += 1
-            self.ball.reset(self.BOARD_WIDTH/2, self.BOARD_HEIGHT/2, self.BALL_SPEED)
+            self.player2.score_point()
+            self.reset_ball()
             return
         
         elif self.ball.get_miss(self.BOARD_WIDTH) == MissType.MISS_RIGHT:
-            print("player 2 has missed the ball")
-            self.player1.score += 1
-            self.ball.reset(self.BOARD_WIDTH/2, self.BOARD_HEIGHT/2, self.BALL_SPEED)
+            self.player1.score_point()
+            self.reset_ball()
             return
-        else:
-            return
-    
+
+    def reset_ball(self) -> None:
+        self.ball.reset(self.BOARD_WIDTH/2, self.BOARD_HEIGHT/2, self.BALL_SPEED)
+
     def draw (self) -> None:
         self.draw_board()
         self.ball.draw(self.screen)
@@ -117,7 +128,7 @@ class Pong:
 
             # game logic, i.e. set position of figures, derive movements
             self.handle_events()
-            self.update_positions()
+            self.update()
             self.check_collision()
             self.set_score()
 
@@ -133,4 +144,4 @@ if __name__ == "__main__":
     game = Pong()
     game.run()
     pygame.quit()
-    quit()
+
