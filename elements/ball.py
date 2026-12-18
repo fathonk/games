@@ -1,0 +1,62 @@
+"""class for ball in Pong"""
+
+import pygame
+import random
+from dataclasses import dataclass, field
+from math import sin, cos, pi
+
+from elements.types import MissType
+
+@dataclass
+class Ball:
+    """class or Pong ball, provides position, moving direction and speed as well as fucntions to update position and draw the object"""
+   
+    pos_x   : float
+    pos_y   : float
+    speed   : float
+    size    : float
+    color   : tuple[int, int, int]
+    __angle : float = field(init=False)
+
+    def __post_init__(self):
+         self.__set_random_angle()
+
+    def reset(self, pos_x: float, pos_y:float, speed: float) -> None:
+        """resets the ball to given position with given speed and random angle"""
+        self.pos_x = pos_x
+        self.pos_y = pos_x
+        self.speed = speed
+        self.__set_random_angle()
+
+    
+    def get_miss(self, board_width: float) -> MissType:
+        
+        """check and reort if and where the ball has left the board""" 
+        if self.pos_x <= 0:
+            return MissType.MISS_LEFT
+        elif self.pos_x >=board_width:
+            return MissType.MISS_RIGHT
+        else:
+            return MissType.MISS_NONE
+
+    def update_pos(self, board_height: float) -> None:
+        """update position of ball according to angle and speed and change angle in case of collision with ceiling or floor"""
+        self.pos_x += self.speed*cos(self.__angle)
+        self.pos_y -= self.speed*sin(self.__angle)
+
+        if self.pos_y <= 0+self.size/2 or self.pos_y >= board_height-self.size/2:
+             print(f"toching floor or ceiling:changing angle from {self.__angle} to {-self.__angle}")
+             self.__angle = -self.__angle
+
+    def return_to_opponent(self) -> None:
+        self.__angle = -(self.__angle-pi/2) + pi/2
+
+    def get_rect(self) -> pygame.Rect:
+        return pygame.Rect(self.pos_x-self.size/2, self.pos_y-self.size/2, self.size, self.size)
+    
+    def draw(self, screen: pygame.Surface) -> None:
+        pygame.draw.ellipse(screen, self.color, self.get_rect())
+    
+    def __set_random_angle(self) -> None:
+        """sets an angle for the ball either in [-45°, 45°] or [135°, 205°]"""
+        self.__angle = random.uniform(-pi/12, pi/12) + random.randint(0,1)*pi
