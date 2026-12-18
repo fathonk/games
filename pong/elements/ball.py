@@ -24,7 +24,7 @@ class Ball:
     def reset(self, pos_x: float, pos_y:float, speed: float) -> None:
         """resets the ball to given position with given speed and random angle"""
         self.pos_x = pos_x
-        self.pos_y = pos_x
+        self.pos_y = pos_y
         self.speed = speed
         self.__set_random_angle()
 
