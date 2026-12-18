@@ -1,6 +1,6 @@
 import pygame
 from dataclasses import dataclass, field
-from elements.types import Direction
+from elements.types_pong import Direction
 
 @dataclass
 class Paddle():
@@ -15,6 +15,15 @@ class Paddle():
 
     def set_direction(self, direction: Direction) -> None:
         self.direction = direction
+
+    def move_up(self) -> None:
+        self.direction = Direction.DIRECTION_UP
+
+    def move_down(self) -> None:
+        self.direction = Direction.DIRECTION_DOWN
+
+    def stop(self) -> None:
+        self.direction = Direction.DIRECTION_NONE
     
     def update_pos(self, board_height: float) -> None:
         """update position of paddle according to user input"""
@@ -27,6 +36,9 @@ class Paddle():
 
     def get_rect(self) -> pygame.Rect:
         return pygame.Rect(self.pos_x-self.width/2, self.pos_y-self.height/2, self.width , self.height)
+
+    def get_pos(self) -> float:
+        return self.pos_y
     
     def draw(self, screen: pygame.Surface) -> None:
         pygame.draw.rect(screen, self.color, self.get_rect())

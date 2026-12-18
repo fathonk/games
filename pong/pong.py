@@ -1,6 +1,6 @@
 """classes for game Pong"""
 import pygame
-from elements.types import Direction, MissType
+from elements.types_pong import Direction, MissType
 from elements.ball import Ball
 from elements.paddle import Paddle
 from elements.player import Player
@@ -56,19 +56,19 @@ class Pong:
                     break
                 # actual steering - set movement direction - position update is executed separately
                 if event.key == pygame.K_UP:
-                    self.player2.paddle.set_direction(Direction.DIRECTION_UP)
+                    self.player2.move_up()
                 if event.key == pygame.K_DOWN:
-                    self.player2.paddle.set_direction(Direction.DIRECTION_DOWN)
+                    self.player2.move_down()
                 if event.key == pygame.K_w:
-                    self.player1.paddle.set_direction(Direction.DIRECTION_UP)
+                    self.player1.move_up()
                 if event.key == pygame.K_s:
-                    self.player1.paddle.set_direction(Direction.DIRECTION_DOWN)
+                    self.player1.move_down()
 
             elif event.type == pygame.KEYUP:
                 if event.key in [pygame.K_UP, pygame.K_DOWN]:
-                    self.player2.paddle.set_direction(Direction.DIRECTION_NONE)
+                    self.player2.stop()
                 if event.key in [pygame.K_w, pygame.K_s]:
-                    self.player1.paddle.set_direction(Direction.DIRECTION_NONE)
+                    self.player1.stop()
             
     def update_positions(self) -> None:
         self.ball.update_pos(self.BOARD_HEIGHT)
@@ -82,19 +82,19 @@ class Pong:
 
         if rect_player_1.colliderect(rect_ball) or rect_player_2.colliderect(rect_ball):
             # print(f"touching player: changing angle")
-            self.ball.return_to_opponent()
+            self.ball.bounce_from_paddle()
             
     def set_score(self):
         if self.ball.get_miss(self.BOARD_WIDTH) == MissType.MISS_LEFT:
             # print("player 1 has missed the ball")
             self.player2.score += 1
-            self.ball.reset(self.BOARD_WIDTH/2, self.BOARD_HEIGHT/2, 4)
+            self.ball.reset(self.BOARD_WIDTH/2, self.BOARD_HEIGHT/2, self.BALL_SPEED)
             return
         
         elif self.ball.get_miss(self.BOARD_WIDTH) == MissType.MISS_RIGHT:
             print("player 2 has missed the ball")
             self.player1.score += 1
-            self.ball.reset(self.BOARD_WIDTH/2, self.BOARD_HEIGHT/2, 4)
+            self.ball.reset(self.BOARD_WIDTH/2, self.BOARD_HEIGHT/2, self.BALL_SPEED)
             return
         else:
             return

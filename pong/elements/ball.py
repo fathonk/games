@@ -5,7 +5,7 @@ import random
 from dataclasses import dataclass, field
 from math import sin, cos, pi
 
-from elements.types import MissType
+from elements.types_pong import MissType
 
 @dataclass
 class Ball:
@@ -44,12 +44,18 @@ class Ball:
         self.pos_x += self.speed*cos(self.__angle)
         self.pos_y -= self.speed*sin(self.__angle)
 
-        if self.pos_y <= 0+self.size/2 or self.pos_y >= board_height-self.size/2:
-             print(f"toching floor or ceiling:changing angle from {self.__angle} to {-self.__angle}")
-             self.__angle = -self.__angle
 
-    def return_to_opponent(self) -> None:
-        self.__angle = -(self.__angle-pi/2) + pi/2
+        if self.pos_y <= 0+self.size/2:
+            self.pos_y = self.size/2
+            self.__angle = -self.__angle
+
+        if self.pos_y >= board_height-self.size/2:
+            self.pos_y = board_height-self.size/2
+            self.__angle = -self.__angle
+
+    def bounce_from_paddle(self) -> None:
+        # self.__angle = -(self.__angle-pi/2) + pi/2
+        self.__angle = pi - self.__angle
 
     def get_rect(self) -> pygame.Rect:
         return pygame.Rect(self.pos_x-self.size/2, self.pos_y-self.size/2, self.size, self.size)
