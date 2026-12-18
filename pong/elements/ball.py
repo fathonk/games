@@ -61,20 +61,12 @@ class Ball:
         rel_pos = max(-1.0, min(1.0, rel_pos))
         max_bounce_angle = pi / 3
 
-
-        
-        # self.__angle = self.__angle + pi
         # ball goes left to right
         if cos(self.__angle) > 0:
-            print(f"flying angle: {degrees(self.__angle)}, relative pos: {rel_pos}  ball goes left to right")
-            
             self.__angle = pi - (rel_pos * max_bounce_angle)
-            print(f"flying angle: {degrees(self.__angle)}")
         #ball goes right to left
         else:
-            print(f"flying angle: {degrees(self.__angle)}, relative pos: {rel_pos}  ball goes left to right")
             self.__angle =  rel_pos * max_bounce_angle
-            print(f"flying angle: {degrees(self.__angle)}")
 
     def get_rect(self) -> pygame.Rect:
         return pygame.Rect(self.pos_x-self.size/2, self.pos_y-self.size/2, self.size, self.size)
